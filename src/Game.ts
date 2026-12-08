@@ -5,8 +5,10 @@
 import { Creature } from "./Creature.ts";
 import { EntityFactory } from "./EntityFactory.ts";
 import { World } from "./World.ts";
+import {EventBus} from "./EventBus.ts";
 
 export class Game {
+    public readonly bus: EventBus;
   public readonly world: World;
   public readonly ant: Creature;
   public readonly rabbit: Creature;
@@ -15,7 +17,8 @@ export class Game {
 
 
   constructor() {
-    this.world = new World();
+    this.bus = new EventBus();
+    this.world = new World(this.bus);
     this.factory = new EntityFactory();
 
     this.ant = this.factory.createCreature("ant", 2,3);

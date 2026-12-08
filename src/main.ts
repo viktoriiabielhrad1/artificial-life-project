@@ -3,10 +3,15 @@
 
 import { Display } from "./Display.ts";
 import { Game } from "./Game.ts";
+import { MessageLog } from "./MessageLog.ts";
+import { StatsPanel } from "./StatsPanel.ts";
 
 const game = new Game();
 const display = new Display(game.world);
 game.world.attach(display); // the Display observes the World - it is told every time the world changes
+new MessageLog(game.bus);//subscribers listen to the event bus, game doesnt know they exist
+new StatsPanel(game.bus);
+
 display.render(); // draw the first frame - nothing has changed yet, so nobody has been notified
 
 document.addEventListener("keydown", (event) => {

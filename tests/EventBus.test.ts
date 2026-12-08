@@ -36,3 +36,19 @@ Deno.test("after unsubscribing, a subscriber is not called any more", () => {
 
   assertEquals(count, 0);
 });
+
+Deno.test("the world publishes food-eaten when a creature moves onto food", () => {
+  const bus = new EventBus();
+  const world = new World(bus);
+  const ant = new Creature("ant", "ant.png", 3, 4);
+  world.addCreature(ant);
+  world.addFood(new Food("carrot.png"), 3, 5);
+  const events: GameEvent[] = [];
+  bus.subscribe("food-eaten", (event) => events.push(event));
+
+  world.moveCreature(ant, 0, 1);
+
+  assertEquals(events.length, 1);
+  assertEquals([events[0].row, events[0].col], [3, 5]);
+  assertEquals(events[0].creature, ant);
+});
