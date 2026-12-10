@@ -1,4 +1,4 @@
-# Artificial Life Project - Design Patterns`
+# Artificial Life Project - Design Patterns
 **Viktoriia Bielhrad**
 
 A 20 x 12 grid with an ant, a rabbit and some food - a starting point for exploring design patterns
