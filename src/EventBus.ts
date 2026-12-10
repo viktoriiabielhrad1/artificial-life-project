@@ -18,42 +18,36 @@ export interface GameEvent {
 }
 export type Handler = (event: GameEvent) => void;
 
-export class EventBus{
-    private readonly handlers:Map<Topic, Handler[]> = new Map();
+//one subscription - call this handler for this topic
+interface Subscription {
+  topic: Topic;
+  handler: Handler;
+}
 
-
+export class EventBus {
+    private readonly subscriptions: Subscription[] = [];
     //call handler every time when topic is published
-    //returns a funcrion that unsubscribes
-    public subscribe (topic: Topic, handler:Handler): () => void{
-        const list = this.handlers.get(topic) ?? [];
-        list.push(handler);
-        
-        this.handlers.set(topic, list);
-        return ()=>this.unsubscribe(topic, handler);
+    public subscribe(topic:Topic, handler:Handler): void {
+        this.subscriptions.push({topic:topic, handler:handler});
     }
 
     //stops calling handler for topic
-    public unsubscribe(topic: Topic, handler: Handler): void{
-        const list = this.handlers.get(topic)??[];
-        const index = list.indexOf(handler);
-        if(index !== -1) {
-            list.splice(index, 1);
+    public unsubscribe(topic: Topic, handler:Handler): void{
+        for(let i = 0; i < this.subscriptions.length; i++) {
+            if(this.subscriptions[i].topic === topic && this.subscriptions[i].handler === handler) {
+                this.subscriptions.splice(i, 1);
+                return;
+            }
         }
     }
 
-    //sends event to every handler subscribed to topic
-    public publish (topic: Topic, event: GameEvent): void {
-        const list = this.handlers.get(topic) ??[];
-        for(const handler of [...list]){
-            handler(event);
+   //sends event to every handler subscribed to topic
+    public publish(topic:Topic, event:GameEvent):void{
+        for(const subscription of this.subscriptions) {
+            if(subscription.topic === topic) {
+                subscription.handler(event);
+            }
         }
     }
-
 }
 
-/** 
- * Topic - lists every allowed topic name
- * handlers - list of functions to call
- * subscribe() - adds function to the list for a topic, and returns an unsubscribe function
- * publich() - calls every function in the list fort that topic, [..list] makes a copy so its safe if a handler unsubscribes while running
-*/

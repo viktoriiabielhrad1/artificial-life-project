@@ -89,3 +89,18 @@ main { max-width: none; } /* use the full width of the window */
 #log li:first-child{
     font-weight: bold;
 }
+
+/** state pattern - coloured bg for each state*/
+#grid td.state-wandering{
+    background: #a2e2fc;
+
+}
+#grid td.state-hungry { 
+    background: #fb8f59; 
+}
+#grid td.state-eating { 
+    background: #d2ef5f; 
+}
+#grid td.state-player { 
+    background: #8beb92;
+}

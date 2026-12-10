@@ -7,6 +7,8 @@ import { Creature } from "./Creature.ts";
 import { Food } from "./Food.ts";
 import { Subject } from "./Subject.ts";
 import {EventBus} from "./EventBus.ts";
+import {CreatureState} from "./states/CreatureState.ts";
+
 
 
 export const WIDTH = 20;
@@ -94,4 +96,71 @@ export class World extends Subject {
     this.notify();
     return ate? "ate": "moved";
   }
+
+
+  /**returns every creature on the grid */
+  public getCreatures():Creature[]{
+    const creatures:Creature[]=[];
+    for(const row of this.grid){
+        for (const square of row){
+            if (square instanceof Creature){
+                creatures.push(square);
+            }
+        }
+    }
+    return creatures;
+  }
+
+  /**returns the square of the  food closest to the creature and null if no food */
+  public findNearestFood(creature:Creature): {row:number;col:number}|null{
+    let closest: {row:number;col:number}|null=null;
+    let closestFood = Infinity;
+    for(let row = 0;row<HEIGHT; row++){
+        for(let col=0;col<WIDTH; col++){
+            if (this.grid[row][col] instanceof Food){
+                const distance = Math.abs(row-creature.row)+Math.abs(col-creature.col);
+                if(distance < closestFood){
+                    closestFood = distance;
+                    closest ={row,col};
+                }
+            }
+        }
+    }
+    return closest;
+  }
+
+  /***returns a random empty square, and null if the grid is full */
+  public findEmptySquare(): {row:number;col:number}|null{
+    const empty: {row:number;col:number}[]=[];
+    for (let row=0;row<HEIGHT; row++){
+        for(let col=0; col<WIDTH; col++){
+            if (this.grid[row][col] ===null){
+                empty.push({row,col});
+            }
+        }
+    }
+    if (empty.length===0){
+        return null;
+    }
+    return empty[Math.floor(Math.random()*empty.length)];
+
+  }
+
+  /**switches a creature to a new state and notifies about it */
+public changeState(creature: Creature, state: CreatureState): void{
+    creature.setState(state);
+    this.bus.publish("state-changed",{message:`${creature.name} is now ${state.name}`,creature});
+
+    this.notify();
+}
+/**one step made by creature, does whatever its state says */
+public updateCreatures(): void {
+    for(const creature of this.getCreatures()){
+        creature.update(this);
+    }
+}
+
+
+
+
 }

@@ -1,11 +1,16 @@
 // The CONTROLLER: sets up the world, and turns key presses into changes to it.
 // No DOM in here either - main.ts passes in the name of each key that is pressed.
-// It doesn't tell the Display about changes: the World does that itself, by notifying its observers.
+//uses factory to make every creature and food, state pattern to give creatures a life
 
 import { Creature } from "./Creature.ts";
 import { EntityFactory } from "./EntityFactory.ts";
 import { World } from "./World.ts";
 import {EventBus} from "./EventBus.ts";
+import {FoodSpawner} from "./FoodSpawner.ts";
+import {ControlledByUserState} from "./states/ControlledByUserState.ts";
+import {WanderingState}from "./states/WanderingState.ts";
+
+export const FRAMES_PER_STEP = 40;
 
 export class Game {
     public readonly bus: EventBus;
@@ -14,6 +19,9 @@ export class Game {
   public readonly rabbit: Creature;
   public readonly lizard: Creature;
   public readonly factory:EntityFactory;
+  public readonly foodSpawner: FoodSpawner;
+  private frameCount=0;
+  
 
 
   constructor() {
@@ -33,17 +41,22 @@ export class Game {
     this.world.addFood(this.factory.createFood(), 5, 12);
      this.world.addFood(this.factory.createFood(), 9, 4);
 
-    this.world.selectCreature(this.ant);
+     this.foodSpawner = new FoodSpawner(this.bus, this.world, this.factory);
+
+     this.takeControl(this.ant);
+
   }
 
   /** Handles one key press, e.g. "1", "2", "3" ,"ArrowUp". */
   public handleKey(key: string): void {
     if (key === "1") {
-      this.world.selectCreature(this.ant);
+      this.takeControl(this.ant);
     } else if (key === "2") {
-      this.world.selectCreature(this.rabbit);
+      this.takeControl(this.rabbit);
     } else if (key === "3") {
-      this.world.selectCreature(this.lizard);
+      this.takeControl(this.lizard);
+    }else if (key==="0"){
+        this.releaseControl();
     }
     else if (key === "ArrowUp") {
       this.moveSelected(-1, 0);
@@ -59,10 +72,32 @@ export class Game {
   /**
    * One "tick" of the simulation - main.ts calls it every frame. It does nothing yet: later, creatures
    * could wander, get hungry, ... - by calling World methods, which notify the observers.
+   * 
+   * edited: one frame - main.ts calls it 60times a second. every frames_per_step - every creature takes one step 
    */
   public update(): void {
+    this.frameCount++;
+    if (this.frameCount % FRAMES_PER_STEP === 0){
+        this.world.updateCreatures();
+    }
   }
-
+/**user controles this creature. if the creature isn't controlled by a user it goes to wandering state */
+private takeControl(creature: Creature): void{
+    const old = this.world.getSelected();
+    if(old && old!==creature){
+        this.world.changeState(old, new WanderingState());
+    }
+    this.world.selectCreature(creature);
+    this.world.changeState(creature,new ControlledByUserState());
+}
+/***the player lets go, and the selected creature goea back to wandering state , and nothing is selected */
+private releaseControl():void{
+    const old = this.world.getSelected();
+    if(old){
+        this.world.changeState(old,new WanderingState());
+        this.world.selectCreature(null);
+    }
+}
   /** Moves the selected creature one step (if one is selected). */
   private moveSelected(dRow: number, dCol: number): void {
     const selected = this.world.getSelected();

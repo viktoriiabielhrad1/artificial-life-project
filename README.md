@@ -1,4 +1,4 @@
-# Artificial Life - `ex4-observer-pattern/`
+# Artificial Life project`
 
 A 20 x 12 grid with an ant, a rabbit and some food - a starting point for exploring design patterns
 (MVC, observer / pub-sub, state, ...).
@@ -8,8 +8,6 @@ on its own. The exercises are in [`exercises/`](exercises/), and the [README one
 lists all the projects.
 
 ![screenshot](README_images/screenshot1.webp)
-
-## This project: `ex4-observer-pattern/` - a solution to exercise 4
 
 - a 20 wide by 12 high grid; each square is empty, or has a creature or food (🥕) in it
 - two creatures: 

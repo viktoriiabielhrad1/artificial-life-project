@@ -29,9 +29,10 @@ Deno.test("a subscriber is NOT called for other topics", () => {
 Deno.test("after unsubscribing, a subscriber is not called any more", () => {
   const bus = new EventBus();
   let count = 0;
-  const unsubscribe = bus.subscribe("food-eaten", () => count++);
-
-  unsubscribe();
+  const handler = () => count++;
+  bus.subscribe("food-eaten", handler);
+  
+  bus.unsubscribe("food-eaten", handler);
   bus.publish("food-eaten", { message: "ant ate a carrot" });
 
   assertEquals(count, 0);

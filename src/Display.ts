@@ -47,8 +47,13 @@ export class Display implements Observer {
       html += "<tr>";
       for (const square of row) {
         if (square instanceof Creature) {
-          const selected = square === selectedCreature ? " class=\"selected\"" : "";
-          html += `<td${selected}><img src="${square.image}" alt="${square.name}"></td>`;
+        //  const selected = square === selectedCreature ? " class=\"selected\"" : "";
+        //  html += `<td${selected}><img src="${square.image}" alt="${square.name}"></td>`;
+        let classes = `state-${square.getState().name}`;
+          if (square === selectedCreature) {
+            classes += " selected";
+          }
+        html += `<td class="${classes}"><img src="${square.image}" alt="${square.name}"></td>`;
         } else if (square instanceof Food) {
           html += `<td><img src="${square.image}" alt="food"></td>`;
         } else {
@@ -59,6 +64,11 @@ export class Display implements Observer {
     }
     this.table.innerHTML = html;
 
-    this.status.textContent = `Selected: ${selectedCreature ? selectedCreature.name : "nothing"}`;
+    //this.status.textContent = `Selected: ${selectedCreature ? selectedCreature.name : "nothing"}`;
+    let text = `Selected: ${selectedCreature ? selectedCreature.name :"nothing"}`;
+    for (const creature of this.world.getCreatures()) {
+        text += `|${creature.name}:${creature.getState().name} (hunger${creature.hunger})`;
+    }
+    this.status.textContent = text;
   }
 }
